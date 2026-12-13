@@ -1,10 +1,11 @@
 # Menu Selection for Habit Tracker
+import sqlite3
 from datetime import date , timedelta
 from charts import show_check_ins_chart , show_habit_heatmap
 
 def show_menu(connection):
     while True:
-        print("1. View Habits\n2.View Check-ins\n3.Check in Today\n4.Current Streak\n5.Showcase Charts\n6.Exit")
+        print("1. View Habits\n2. View Check-ins\n3. Check in Today\n4. Current Streak\n5. Showcase Charts\n6. Add Habit\n7. Delete Habit\n8. Today Overiew\n9. Exit")
         choice = input("Choose an option: ").strip()
 
         #View Habits
@@ -109,8 +110,82 @@ def show_menu(connection):
 
             else:
                 print("Please choose chart 1 or 2.")
-    
+
+        #Add a new Habit
         elif choice == "6":
+            new_habit = input("Enter the name of your new habit: ").strip()
+
+            if not any(char.isalpha() for char in new_habit):
+                print("Please enter a habit name containing at least one letter.")
+                continue
+
+            if not new_habit:
+                print("Please enter a habit name.")
+                continue
+
+            result = connection.execute("""      
+            INSERT INTO habit_name(name)
+            VALUES (?)
+            ON CONFLICT(name) DO NOTHING;
+            """, (new_habit,)
+            )
+            connection.commit()
+
+            #Verifies if the habit has been added or not
+            if result.rowcount == 1:
+                print(f"Added {new_habit}.")
+            else:
+                print(f"{new_habit} already exists.")
+
+        #Delete a Habit
+        elif choice == "7":
+            rows = connection.execute("SELECT id, name FROM habit_name ORDER BY id").fetchall()
+
+            for habit_id , name in rows:
+                print(f"{habit_id}.{name}")
+
+            delete_habit = input("Which Habit would you like to delete?: ").strip()
+
+            if not delete_habit:
+                print("Please enter a habit name.")
+                continue
+            try:
+                result = connection.execute("""
+                DELETE FROM habit_name 
+                WHERE name=?
+                """, (delete_habit,)
+                ) 
+                connection.commit()
+
+            #Protocol to avoid deleting habits that already hold check-ins
+            except sqlite3.IntegrityError:
+                connection.rollback()
+                print(f"'{delete_habit}' has check-ins and cannot be deleted")
+                continue
+
+
+            if result.rowcount == 1:
+                print(f"Deleted {delete_habit}.")
+            else:
+                print(f"No habit named '{delete_habit}' was found.")
+
+        #Today Overview
+        elif choice == "8":
+            today = date.today().isoformat()
+
+            rows = connection.execute("""
+                  SELECT h.name ,
+                            CASE WHEN c.habit_id IS NULL THEN 'Incomplete'
+                                 ELSE 'Complete'
+                            END AS status
+                  FROM habit_name AS h
+                  LEFT JOIN completions AS c ON h.id = c.habit_id and c.completed_on = ?
+                  ORDER BY h.id
+                  """, (today,)).fetchall()
+            for name, status in rows:
+                print(f"{name} | {status}")
+
+        elif choice == "9":
                 return
         else:
                 print("Please enter 1, 2, 3, 4, or 5.")

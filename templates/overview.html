@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Habit Tracker</title>
+</head>
+<body>
+    <a href="{{ url_for('home')}}">Home</a>
+    <h1>Today's overview</h1>
+    <p>{{ today }}</p>
+
+    <table>
+        <tr><th>Habit</th><th>Status</th></tr>
+        {% for name, status in habits %}
+            <tr><td>{{ name }}</td><td>{{ status }}</td></tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

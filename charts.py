@@ -3,7 +3,6 @@ import matplotlib.pyplot as plt
 from calendar import monthrange
 from datetime import date
 import dayplot as dp
-import numpy as np
 
 
 #Bar chart for completed days per habit
@@ -46,14 +45,17 @@ def show_habit_heatmap(connection, habit_id):
     dates = [row[0] for row in rows]
     values = [1] * len(dates)
 
-    fig, ax = plt.subplots(figsize=(6, 4))
+    fig, ax = plt.subplots(figsize=(12, 6))
     dp.calendar(
         dates=dates,
         values=values,
         start_date=first_day,
         end_date=last_day,
-        cmap="Reds",
-        boxstyle="circle",
+        day_kws={"weight":"bold"},
+        month_kws={"size": 15, "color":"red"},
+        day_x_margin=0.03,
+        month_y_margin=0.5,
+        cmap="RdGy",
         ax=ax,
     )
     plt.show()

@@ -17,5 +17,5 @@ ON CONFLICT(name) DO NOTHING;
 
 
 INSERT INTO completions(habit_id, completed_on)
-VALUES (1, '2026-12-12') , (1,'2026-12-10'), (3,'2026-12-09')
+VALUES (1, '2026-12-11') , (1,'2026-12-10'), (1,'2026-12-09')
 ON CONFLICT(habit_id, completed_on) DO NOTHING;

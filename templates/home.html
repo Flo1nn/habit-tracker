@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Habit Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css')}}">
+</head>
+<body>
+    <main>
+        <h1>Habit Tracker</h1>
+        <nav>
+            <a href="{{ url_for('today_overview')}}">Today's overview</a>
+        </nav>
+    </main>
+</body>
+</html>
