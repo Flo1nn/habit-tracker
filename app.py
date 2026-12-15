@@ -40,4 +40,4 @@ def current_streak():
     today = date.today().isoformat()
     connection = sqlite3.connect(db_path)
 
-    try:
+    
